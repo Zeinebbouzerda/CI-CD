@@ -42,3 +42,11 @@ jobs:
           sleep 5
           curl -f http://localhost:8000/api/info
 
+
+      - name: Diagnostic si echec
+        if: failure()
+        run: |
+          kubectl get pods
+          kubectl describe job bc-train-v1 || true
+          kubectl logs job/bc-train-v1 --tail=50 || true
+          kubectl get events --sort-by=.lastTimestamp | tail -20
